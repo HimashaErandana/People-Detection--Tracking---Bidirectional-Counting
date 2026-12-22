@@ -9,6 +9,7 @@ backend/__pycache__/
 venv/
 
 # Video storage & model weights
+data/
 backend/storage/*
 !backend/storage/.gitkeep
 backend/models/*.pt

@@ -1,0 +1,43 @@
+name: people-counting-prod
+
+services:
+  backend:
+    container_name: people-counting-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    expose:
+      - "8000"
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8080}
+      - MODEL_PATH=models/yolo26s.pt
+      - STORAGE_DIR=storage
+      - MAX_VIDEO_SIZE_MB=${MAX_VIDEO_SIZE_MB:-25}
+      - MAX_VIDEO_DURATION_SEC=${MAX_VIDEO_DURATION_SEC:-15}
+    volumes:
+      - ${HOST_STORAGE_DIR:-./data/storage}:/app/storage
+      - ${HOST_MODELS_DIR:-./data/models}:/app/models
+    networks:
+      - people-counting-net
+    restart: unless-stopped
+
+  frontend:
+    container_name: people-counting-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ""
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - people-counting-net
+    restart: unless-stopped
+
+networks:
+  people-counting-net:
+    driver: bridge

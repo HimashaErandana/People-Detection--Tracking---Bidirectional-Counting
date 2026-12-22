@@ -67,6 +67,7 @@ class ProcessRequest(BaseModel):
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check() -> dict:
     """Return service health and model availability."""
     return {
