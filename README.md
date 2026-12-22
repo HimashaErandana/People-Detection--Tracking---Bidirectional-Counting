@@ -107,7 +107,22 @@ Counting uses a **two-line virtual zone (`Line A` and `Line B`)** with a per-`tr
 
 ---
 
-## 7. Unit Tests
+## 7. Reference Footage Challenges
+
+During testing on the supplied reference videos, the following footage-specific challenges were observed (see also [reference_footage_observations.md](reference_footage_observations.md) and [bugs.md](bugs.md)):
+
+- **Video 1 (Phone Camera — Eye-Level Corner View of Two Doors):**
+  - **Strong Doorway Backlighting & Delayed Entry Detection:** Bright exterior light behind the doorways silhouettes incoming people until they step into the lobby, which can delay initial detection until after they have already passed the first line.
+  - **Anchor Placement vs. Doorway Perspective:** When lines are drawn across the doorway opening rather than the floor, a person's feet (`bottom_center`) can remain below the upper line until they disappear behind the frame, whereas the bounding-box `center` anchor crosses both lines cleanly.
+  - **Handheld Camera Pan:** Sharp camera movement near the end of the clip shifts the doorways away from the fixed 2D counting-zone coordinates.
+- **Video 2 (CCTV Camera — Upper-Corner Pavement View):**
+  - **Partially Visible Entrance:** The entrance at the lower-right corner is only partially visible, making it harder to confirm whether a person walking near the corner actually entered or merely passed along the pavement.
+- **Video 3 (Stock Footage — Multi-Clip Compilation):**
+  - **Multiple Clips & Multiple Entrances:** Combining multiple camera angles and different shop entrances in a single clip means one static counting zone cannot fit every scene/entrance without per-scene reconfiguration.
+
+---
+
+## 8. Unit Tests
 
 Run the `ZoneCounter` unit test suite:
 

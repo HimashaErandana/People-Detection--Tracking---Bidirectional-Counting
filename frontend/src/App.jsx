@@ -69,33 +69,37 @@ export default function App() {
 
   return (
     <main className="app-container">
-      <header style={{ marginBottom: "1.25rem" }}>
-        <h1 style={{ margin: "0 0 0.35rem", fontSize: "1.65rem" }}>
-          People Detection, Tracking &amp; Bidirectional Counting
-        </h1>
-        <p style={{ margin: 0, color: "#4b5563", fontSize: "0.95rem" }}>
-          Follow the 3 steps below: <strong>1. Upload MP4</strong> &rarr;{" "}
-          <strong>2. Draw Line A &amp; Line B</strong> &rarr;{" "}
-          <strong>3. Process &amp; Review Counts</strong>.
-        </p>
-      </header>
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">
+            People Detection, Tracking &amp; Bidirectional Counting
+          </h1>
+          <p className="app-subtitle">
+            <strong>1. Upload MP4</strong> &rarr;{" "}
+            <strong>2. Draw Line A &amp; Line B</strong> &rarr;{" "}
+            <strong>3. Process &amp; Review Counts</strong>
+          </p>
+        </div>
 
-      <section
-        className="card"
-        style={{ padding: "0.75rem 1rem", background: "#f9fafb", fontSize: "0.92rem" }}
-      >
-        <strong>Backend Status: </strong>
-        {healthError ? (
-          <span style={{ color: "#b91c1c" }}>Disconnected ({healthError})</span>
-        ) : health ? (
-          <span style={{ color: "#15803d" }}>
-            Connected ({health.status}) — Model: {health.model_path}{" "}
-            {health.model_exists ? "(ready)" : "(will download on first run)"}
-          </span>
-        ) : (
-          <span>Checking...</span>
-        )}
-      </section>
+        <div className="status-pill">
+          <span
+            className="status-dot"
+            style={{
+              background: healthError ? "#dc2626" : health ? "#16a34a" : "#94a3b8",
+            }}
+          />
+          {healthError ? (
+            <span style={{ color: "#b91c1c" }}>Backend Disconnected</span>
+          ) : health ? (
+            <span style={{ color: "#15803d" }}>
+              API Ready · {health.model_path}{" "}
+              {health.model_exists ? "(loaded)" : "(auto-download)"}
+            </span>
+          ) : (
+            <span style={{ color: "#475569" }}>Checking backend...</span>
+          )}
+        </div>
+      </header>
 
       <VideoUpload
         videoInfo={videoInfo}

@@ -32,10 +32,11 @@ export default function ResultView({
 
   return (
     <section className="card">
-      <h2 style={{ marginTop: 0, marginBottom: "0.35rem", fontSize: "1.2rem" }}>
-        3. Process &amp; Results
-      </h2>
-      <p style={{ color: "#4b5563", fontSize: "0.9rem", marginTop: 0 }}>
+      <div className="section-header">
+        <span className="step-badge">3</span>
+        <h2 className="section-title">Process &amp; Results</h2>
+      </div>
+      <p className="section-desc">
         Run detection, ByteTrack, and two-line zone counting, then play the annotated video to inspect results.
       </p>
 
@@ -73,44 +74,41 @@ export default function ResultView({
       )}
 
       {processResult && (
-        <div style={{ marginTop: "1rem" }}>
-          <div
-            style={{
-              display: "flex",
-              gap: "1rem",
-              flexWrap: "wrap",
-              marginBottom: "1rem",
-            }}
-          >
-            <div style={cardStyle("#ecfdf5", "#15803d")}>
-              <div style={{ fontSize: "0.85rem" }}>Timeline IN (at {currentTime.toFixed(1)}s)</div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700 }}>{timelineCounts.inCount}</div>
+        <div style={{ marginTop: "1.1rem" }}>
+          <div className="stats-grid">
+            <div className="stat-card" style={{ background: "#ecfdf5", color: "#15803d" }}>
+              <div style={{ fontSize: "0.82rem", fontWeight: 500 }}>
+                Timeline IN (at {currentTime.toFixed(1)}s)
+              </div>
+              <div style={{ fontSize: "1.7rem", fontWeight: 700 }}>{timelineCounts.inCount}</div>
               <div style={{ fontSize: "0.8rem", color: "#374151" }}>
                 Final Total: {processResult.in_count}
               </div>
             </div>
 
-            <div style={cardStyle("#fef2f2", "#b91c1c")}>
-              <div style={{ fontSize: "0.85rem" }}>Timeline OUT (at {currentTime.toFixed(1)}s)</div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700 }}>{timelineCounts.outCount}</div>
+            <div className="stat-card" style={{ background: "#fef2f2", color: "#b91c1c" }}>
+              <div style={{ fontSize: "0.82rem", fontWeight: 500 }}>
+                Timeline OUT (at {currentTime.toFixed(1)}s)
+              </div>
+              <div style={{ fontSize: "1.7rem", fontWeight: 700 }}>{timelineCounts.outCount}</div>
               <div style={{ fontSize: "0.8rem", color: "#374151" }}>
                 Final Total: {processResult.out_count}
               </div>
             </div>
 
-            <div style={cardStyle("#f3f4f6", "#111827")}>
-              <div style={{ fontSize: "0.85rem" }}>Processing Time</div>
-              <div style={{ fontSize: "1.6rem", fontWeight: 700 }}>
+            <div className="stat-card" style={{ background: "#f8fafc", color: "#0f172a" }}>
+              <div style={{ fontSize: "0.82rem", fontWeight: 500 }}>Processing Time</div>
+              <div style={{ fontSize: "1.7rem", fontWeight: 700 }}>
                 {processResult.processing_time_sec}s
               </div>
-              <div style={{ fontSize: "0.8rem", color: "#374151" }}>
+              <div style={{ fontSize: "0.8rem", color: "#475569" }}>
                 {processResult.frame_count} frames @ {processResult.fps} FPS
               </div>
             </div>
 
-            <div style={cardStyle("#eff6ff", "#1d4ed8")}>
-              <div style={{ fontSize: "0.85rem" }}>Diagnostics</div>
-              <div style={{ fontSize: "1.05rem", fontWeight: 700, marginTop: "0.2rem" }}>
+            <div className="stat-card" style={{ background: "#eff6ff", color: "#1d4ed8" }}>
+              <div style={{ fontSize: "0.82rem", fontWeight: 500 }}>Diagnostics</div>
+              <div style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: "0.25rem" }}>
                 Turnbacks: {processResult.turnback_count}
               </div>
               <div style={{ fontSize: "0.8rem", color: "#374151" }}>
@@ -125,21 +123,15 @@ export default function ResultView({
             src={getResultVideoUrl(processResult.result_url)}
             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
             onEnded={() => setCurrentTime(Number.POSITIVE_INFINITY)}
-            style={{
-              width: "100%",
-              maxWidth: 800,
-              borderRadius: 6,
-              border: "1px solid #d1d5db",
-              display: "block",
-            }}
+            className="video-player"
           />
 
           {processResult.events?.length > 0 && (
-            <details style={{ marginTop: "0.85rem" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 500 }}>
+            <details className="details-box">
+              <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.9rem" }}>
                 Crossing Events ({processResult.events.length})
               </summary>
-              <ul style={{ fontSize: "0.88rem", paddingLeft: "1.25rem" }}>
+              <ul style={{ fontSize: "0.86rem", paddingLeft: "1.25rem", marginBottom: 0 }}>
                 {processResult.events.map((ev, idx) => (
                   <li key={`${ev.frame_idx}-${ev.track_id}-${idx}`}>
                     {ev.timestamp_sec}s (frame {ev.frame_idx}) — ID {ev.track_id}:{" "}
@@ -151,11 +143,11 @@ export default function ResultView({
           )}
 
           {processResult.debug_logs?.length > 0 && (
-            <details style={{ marginTop: "0.5rem" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 500 }}>
+            <details className="details-box">
+              <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "0.9rem" }}>
                 Debug Log ({processResult.debug_logs.length})
               </summary>
-              <ul style={{ fontSize: "0.85rem", paddingLeft: "1.25rem", color: "#374151" }}>
+              <ul style={{ fontSize: "0.84rem", paddingLeft: "1.25rem", color: "#475569", marginBottom: 0 }}>
                 {processResult.debug_logs.map((entry, idx) => (
                   <li key={idx}>{entry}</li>
                 ))}
@@ -166,15 +158,4 @@ export default function ResultView({
       )}
     </section>
   );
-}
-
-function cardStyle(bg, color) {
-  return {
-    padding: "0.75rem 1rem",
-    borderRadius: 8,
-    background: bg,
-    color,
-    minWidth: 165,
-    border: "1px solid #e5e7eb",
-  };
 }

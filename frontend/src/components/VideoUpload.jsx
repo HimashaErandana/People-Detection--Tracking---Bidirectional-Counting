@@ -47,15 +47,16 @@ export default function VideoUpload({ videoInfo, onUploaded, onReset }) {
 
   return (
     <section className="card">
-      <h2 style={{ marginTop: 0, marginBottom: "0.35rem", fontSize: "1.2rem" }}>
-        1. Upload Video
-      </h2>
-      <p style={{ color: "#4b5563", fontSize: "0.9rem", marginTop: 0 }}>
+      <div className="section-header">
+        <span className="step-badge">1</span>
+        <h2 className="section-title">Upload Video</h2>
+      </div>
+      <p className="section-desc">
         Select a short <strong>MP4</strong> clip (max <strong>15 seconds</strong>, max{" "}
         <strong>25 MB</strong>). Uploading a new video automatically resets any previous lines and counts.
       </p>
 
-      <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+      <div className="file-drop-row">
         <input
           ref={inputRef}
           type="file"
@@ -88,15 +89,7 @@ export default function VideoUpload({ videoInfo, onUploaded, onReset }) {
       )}
 
       {videoInfo && !uploading && (
-        <div
-          style={{
-            marginTop: "0.85rem",
-            padding: "0.6rem 0.85rem",
-            background: "#f3f4f6",
-            borderRadius: 6,
-            fontSize: "0.9rem",
-          }}
-        >
+        <div className="meta-banner">
           <strong>Loaded:</strong> {videoInfo.filename} —{" "}
           {videoInfo.width}x{videoInfo.height}, {videoInfo.fps} FPS,{" "}
           {videoInfo.duration_sec}s ({videoInfo.frame_count} frames)

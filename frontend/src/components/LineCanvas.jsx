@@ -177,10 +177,11 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
   if (!videoInfo) {
     return (
       <section className="card">
-        <h2 style={{ marginTop: 0, marginBottom: "0.35rem", fontSize: "1.2rem" }}>
-          2. Configure Two-Line Counting Zone
-        </h2>
-        <p style={{ color: "#6b7280", marginBottom: 0 }}>
+        <div className="section-header">
+          <span className="step-badge">2</span>
+          <h2 className="section-title">Configure Two-Line Counting Zone</h2>
+        </div>
+        <p style={{ color: "#64748b", margin: 0, fontSize: "0.9rem" }}>
           Upload a video first to preview a frame and draw Line A and Line B.
         </p>
       </section>
@@ -200,10 +201,11 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
 
   return (
     <section className="card">
-      <h2 style={{ marginTop: 0, marginBottom: "0.35rem", fontSize: "1.2rem" }}>
-        2. Configure Two-Line Counting Zone
-      </h2>
-      <p style={{ color: "#374151", fontSize: "0.9rem", marginTop: 0, marginBottom: "0.65rem" }}>
+      <div className="section-header">
+        <span className="step-badge">2</span>
+        <h2 className="section-title">Configure Two-Line Counting Zone</h2>
+      </div>
+      <p className="section-desc">
         <strong>{stepPrompt}</strong> A person is counted only after crossing{" "}
         <strong>both</strong> lines in sequence.
       </p>
@@ -226,7 +228,7 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
         </ul>
       </div>
 
-      <div style={{ display: "flex", gap: "0.6rem", marginBottom: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
+      <div className="controls-bar">
         <button
           type="button"
           className="btn"
@@ -286,7 +288,7 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
         </button>
       </div>
 
-      <div style={{ display: "flex", gap: "1rem", marginBottom: "0.75rem", flexWrap: "wrap", fontSize: "0.88rem" }}>
+      <div className="settings-bar">
         <label>
           Tolerance (px):{" "}
           <input
@@ -297,7 +299,8 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
             onChange={(e) =>
               onChange({ ...zoneConfig, tolerancePx: Math.max(0, Number(e.target.value) || 0) })
             }
-            style={{ width: 64, padding: "0.2rem 0.35rem" }}
+            className="input-control"
+            style={{ width: 68 }}
           />
         </label>
 
@@ -306,7 +309,7 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
           <select
             value={zoneConfig.anchorMode}
             onChange={(e) => onChange({ ...zoneConfig, anchorMode: e.target.value })}
-            style={{ padding: "0.2rem 0.35rem" }}
+            className="input-control"
           >
             <option value="center">Bounding-Box Center</option>
             <option value="bottom_center">Bottom-Center (Feet)</option>
@@ -319,15 +322,8 @@ export default function LineCanvas({ videoInfo, zoneConfig, onChange }) {
         width={videoInfo.width}
         height={videoInfo.height}
         onClick={handleCanvasClick}
-        style={{
-          width: "100%",
-          maxWidth: 800,
-          aspectRatio: `${videoInfo.width} / ${videoInfo.height}`,
-          border: "1px solid #d1d5db",
-          borderRadius: 6,
-          cursor: "crosshair",
-          display: "block",
-        }}
+        className="canvas-frame"
+        style={{ aspectRatio: `${videoInfo.width} / ${videoInfo.height}` }}
       />
     </section>
   );
