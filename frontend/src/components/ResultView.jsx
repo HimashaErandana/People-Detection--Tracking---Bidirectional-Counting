@@ -38,6 +38,7 @@ export default function ResultView({
       </div>
       <p className="section-desc">
         Run detection, ByteTrack, and two-line zone counting, then play the annotated video to inspect results.
+        Because inference runs frame-by-frame on CPU, processing can take <strong>1–3 minutes</strong> depending on video length.
       </p>
 
       <button
@@ -62,9 +63,12 @@ export default function ResultView({
       )}
 
       {processing && (
-        <p style={{ color: "#1d4ed8", marginBottom: 0 }}>
-          Running YOLO26s + ByteTrack and rendering annotated video...
-        </p>
+        <div className="notice-info">
+          <strong>Processing video — please wait...</strong> Running YOLO26s person detection,
+          ByteTrack tracking, and H.264 video encoding on CPU. This is a heavy task and may take{" "}
+          <strong>1–3 minutes</strong> (or slightly longer on the first run while loading the model).
+          Please keep this tab open.
+        </div>
       )}
 
       {processError && (
