@@ -1,5 +1,7 @@
 # People Detection, Tracking & Bidirectional Counting
 
+**Live Application URL:** http://3.26.62.253:8080
+
 A web application that detects people in MP4 video footage, tracks them across frames, and counts completed bidirectional crossings (**IN** and **OUT**) through a user-configured two-line virtual zone.
 
 ---
@@ -79,7 +81,7 @@ A web application that detects people in MP4 video footage, tracks them across f
 
 ## 5. Counting Logic (`backend/cv/counter.py`)
 
-Counting uses a **two-line virtual zone (`Line A` and `Line B`)** with a per-`track_id` state machine (`ZoneCounter`):
+Counting uses a **two-line virtual zone (`Line A` and `Line B`)** with a per-`track_id` state machine (`ZoneCounter`) — see [decisions.md](decisions.md) for the full rationale and mathematical details:
 
 1. **Normalized Coordinate Mapping:** The React canvas records `Line A` and `Line B` in normalized `[0.0, 1.0]` coordinates, which the backend scales to the video's native `(width, height)`.
 2. **Signed Distance & Tolerance Buffer (`tolerance_px = 10.0`):**
@@ -109,7 +111,7 @@ Counting uses a **two-line virtual zone (`Line A` and `Line B`)** with a per-`tr
 
 ## 7. Reference Footage Challenges
 
-During testing on the supplied reference videos, the following footage-specific challenges were observed (see also [reference_footage_observations.md](reference_footage_observations.md) and [bugs.md](bugs.md)):
+During testing on the supplied reference videos, the following footage-specific challenges were observed (see also [reference_footage_observations.md](reference_footage_observations.md), [bugs.md](bugs.md), and [decisions.md](decisions.md)):
 
 - **Video 1 (Phone Camera — Eye-Level Corner View of Two Doors):**
   - **Strong Doorway Backlighting & Delayed Entry Detection:** Bright exterior light behind the doorways silhouettes incoming people until they step into the lobby, which can delay initial detection until after they have already passed the first line.
@@ -129,3 +131,23 @@ Run the `ZoneCounter` unit test suite:
 ```powershell
 python -m unittest backend/tests/test_counter.py -v
 ```
+
+---
+
+## 9. Deployment & CI/CD (AWS EC2 & ECR)
+
+### AWS EC2 Production Setup
+- **Accessible URL:** http://3.26.62.253:8080
+- **Host & Runtime:** Amazon Linux 2023 EC2 (`m7i-flex.large`, 2 vCPU, 8 GB RAM, CPU-only PyTorch + FFmpeg), with Docker and Docker Compose v2 plugin installed.
+- **Registry:** Production images are built using `backend/Dockerfile.prod` and `frontend/Dockerfile.prod` (and hosted/pulled via **AWS ECR** / EC2 Docker).
+- **Port & Network Isolation:**
+  - Nginx (`people-counting-frontend`) is exposed on **port `8080`** (`8080:80`) so it does not conflict with any existing service on port `80`.
+  - FastAPI (`people-counting-backend`) runs on internal port `8000` only (not exposed publicly) and is reverse-proxied at `/api/` by [frontend/nginx.conf](frontend/nginx.conf) with `client_max_body_size 30m`, `300s` timeouts, and HTTP byte-range (`Range`/`If-Range`) support.
+- **Persistent Storage:** Uploaded/annotated videos and model weights are persisted on the EC2 host via `./data/storage:/app/storage` and `./data/models:/app/models` in [docker-compose.prod.yml](docker-compose.prod.yml).
+- **Environment:** `backend/.env` is mounted via `env_file` in `docker-compose.prod.yml` (copied from `backend/.env.example` on the server).
+
+### GitHub Actions CI/CD (`.github/workflows/deploy.yml`)
+On every push to `main`/`master` (or manual `workflow_dispatch`), [.github/workflows/deploy.yml](.github/workflows/deploy.yml):
+1. Connects to EC2 via SSH using GitHub Secrets (`EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`).
+2. Syncs the repository to `/opt/people-counting/` via `rsync` (preserving `data/storage`, `data/models`, and `backend/.env`).
+3. Runs `docker compose -f docker-compose.prod.yml up -d --build` under the isolated `people-counting-prod` Compose project.
