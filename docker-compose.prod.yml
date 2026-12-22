@@ -8,6 +8,8 @@ services:
       dockerfile: Dockerfile.prod
     expose:
       - "8000"
+    env_file:
+      - ./backend/.env
     environment:
       - APP_HOST=0.0.0.0
       - APP_PORT=8000
