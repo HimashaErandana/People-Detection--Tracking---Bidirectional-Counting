@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass
 import base64
 import logging
 from pathlib import Path
+import subprocess
 import time
 import cv2
 
@@ -93,6 +94,37 @@ def _create_video_writer(output_path: Path, fps: float, size: tuple[int, int]) -
             return writer
         writer.release()
     raise RuntimeError("Failed to initialize OpenCV VideoWriter for MP4 output.")
+
+
+def _convert_to_browser_compatible_mp4(output_path: Path) -> None:
+    """Convert the generated MP4 into browser-compatible H.264."""
+    converted_path = output_path.with_name(f"{output_path.stem}_converted.mp4")
+    try:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(output_path),
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                "-an",
+                str(converted_path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        if not converted_path.exists() or converted_path.stat().st_size == 0:
+            raise RuntimeError("FFmpeg produced an empty video.")
+        converted_path.replace(output_path)
+    except Exception:
+        converted_path.unlink(missing_ok=True)
+        raise
 
 
 def _scale_line(
@@ -275,6 +307,8 @@ def process_video(
     finally:
         cap.release()
         writer.release()
+
+    _convert_to_browser_compatible_mp4(output_path)
 
     elapsed = round(time.perf_counter() - start_time, 2)
     logger.info(
